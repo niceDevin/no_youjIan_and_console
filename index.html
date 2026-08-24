@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>禁止右键与控制台</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 24px;
+        }
+        .tip {
+            display: none;
+            color: #ff4444;
+            font-weight: bold;
+        }
+        .main-text {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-text">正常网页内容</div>
+    <div class="tip">⚠️ 禁止右键菜单、禁止打开开发者控制台！</div>
+
+    <script>
+        const main = document.querySelector('.main-text');
+        const tip = document.querySelector('.tip');
+
+        // 1. 禁用右键菜单
+        document.oncontextmenu = function (e) {
+            e.preventDefault();
+            showTip();
+        };
+
+        // 2. 禁用快捷键 F12 / Ctrl+Shift+I / Ctrl+U
+        document.onkeydown = function (e) {
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                (e.ctrlKey && e.key === 'u')
+            ) {
+                e.preventDefault();
+                showTip();
+            }
+        };
+
+        // 3. 检测开发者工具打开
+        function detectDevTools() {
+            const threshold = 160;
+            const widthDiff = window.outerWidth - window.innerWidth;
+            const heightDiff = window.outerHeight - window.innerHeight;
+            if (widthDiff > threshold || heightDiff > threshold) {
+                showTip();
+            }
+        }
+        setInterval(detectDevTools, 500);
+
+        // 切换提示文字
+        function showTip() {
+            main.style.display = 'none';
+            tip.style.display = 'block';
+            setTimeout(() => {
+                main.style.display = 'block';
+                tip.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
